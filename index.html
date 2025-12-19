@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wesołych Świąt</title>
+
+<style>
+html,body{
+  margin:0;
+  height:100%;
+  background:radial-gradient(1400px 900px at 50% 0%, #1d3563, #040916);
+  font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:#fff;
+  overflow:hidden;
+}
+
+/* ===== GLOBAL CANVAS ===== */
+#snowCanvas,#santaCanvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* ===== PRESENTS ===== */
+.presents{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+.present{
+  position:absolute;
+  border-radius:6px;
+  background:linear-gradient(135deg,#ffd36e,#ff9f43);
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  animation:spin linear infinite;
+}
+.present::before,.present::after{
+  content:"";
+  position:absolute;
+  background:#c0392b;
+}
+.present::before{
+  left:50%;top:0;width:6px;height:100%;transform:translateX(-50%);
+}
+.present::after{
+  top:50%;left:0;height:6px;width:100%;transform:translateY(-50%);
+}
+@keyframes spin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+
+/* ===== CARD ===== */
+.wrap{
+  position:relative;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:2;
+}
+.card{
+  width:1100px;
+  height:720px;
+  display:grid;
+  grid-template-columns: 1fr 1.3fr;
+  background:rgba(255,255,255,.06);
+  border-radius:28px;
+  box-shadow:0 40px 120px rgba(0,0,0,.75);
+  padding:32px;
+  position:relative;
+}
+.left{
+  padding:40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+h1{
+  font-size:56px;
+  margin:0 0 20px;
+  background:linear-gradient(90deg,#fff,#7cf3ff,#ffd36e,#fff);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.lead{line-height:1.6;color:rgba(255,255,255,.85)}
+.signature{margin-top:28px;font-style:italic;color:rgba(255,255,255,.75)}
+canvas#treeCanvas{width:100%;height:100%}
+
+/* ===== OVERLAY ===== */
+.overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  backdrop-filter: blur(6px);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:5;
+}
+.overlay button{
+  padding:18px 30px;
+  font-size:18px;
+  border-radius:18px;
+  border:1px solid rgba(255,255,255,.4);
+  background:rgba(255,255,255,.25);
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+}
+.overlay button:hover{background:rgba(255,255,255,.35)}
+</style>
+</head>
+
+<body>
+
+<!-- PRESENTS -->
+<div class="presents">
+  <!-- LEFT -->
+  <div class="present" style="left:40px;top:15%;width:40px;height:40px;animation-duration:6s"></div>
+  <div class="present" style="left:60px;top:30%;width:55px;height:55px;animation-duration:8s"></div>
+  <div class="present" style="left:30px;top:48%;width:45px;height:45px;animation-duration:7s"></div>
+  <div class="present" style="left:70px;top:65%;width:60px;height:60px;animation-duration:9s"></div>
+  <div class="present" style="left:50px;top:82%;width:35px;height:35px;animation-duration:6s"></div>
+
+  <!-- RIGHT -->
+  <div class="present" style="right:40px;top:15%;width:45px;height:45px;animation-duration:7s"></div>
+  <div class="present" style="right:60px;top:32%;width:60px;height:60px;animation-duration:9s"></div>
+  <div class="present" style="right:30px;top:50%;width:50px;height:50px;animation-duration:8s"></div>
+  <div class="present" style="right:70px;top:68%;width:55px;height:55px;animation-duration:10s"></div>
+  <div class="present" style="right:50px;top:85%;width:40px;height:40px;animation-duration:6s"></div>
+</div>
+
+<canvas id="snowCanvas"></canvas>
+<canvas id="santaCanvas"></canvas>
+
+<div class="wrap">
+  <div class="card">
+    <div class="left">
+      <h1>Wesołych Świąt</h1>
+      <p class="lead">
+       Niech Święta Bożego Narodzenia będą czasem spokoju, radości i prawdziwego wytchnienia.
+Niech przyniosą ciepło, życzliwość oraz chwile, które na długo pozostaną w pamięci.
+
+Oby ten wyjątkowy czas napełnił serca nadzieją, a bliskość najbliższych
+dodała siły i uśmiechu na każdy kolejny dzień.
+      </p>
+      <p class="signature">
+        Z najlepszymi życzeniami,<br><strong>Maciej Jurga</strong>
+      </p>
+    </div>
+
+    <canvas id="treeCanvas"></canvas>
+
+    <div class="overlay" id="overlay">
+      <button id="startBtn">🎵 Kliknij, aby włączyć muzykę</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== AUDIO – 100% PEWNE ===== */
+let audio = null;
+document.getElementById("startBtn").addEventListener("click", () => {
+  audio = new Audio("swieta.mp3");
+  audio.loop = true;
+  audio.play()
+    .then(() => {
+      document.getElementById("overlay").style.display = "none";
+    })
+    .catch(err => {
+      alert("Nie można odtworzyć pliku swieta.mp3");
+      console.error(err);
+    });
+});
+
+/* ===== SNOW ===== */
+const snowC=document.getElementById("snowCanvas");
+const snowX=snowC.getContext("2d");
+function rs(){snowC.width=innerWidth;snowC.height=innerHeight}
+window.addEventListener("resize",rs);rs();
+const snow=Array.from({length:220},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:1+Math.random()*2,v:0.5+Math.random()*1.5}));
+(function loopSnow(){
+  snowX.clearRect(0,0,snowC.width,snowC.height);
+  snow.forEach(f=>{
+    f.y+=f.v;if(f.y>innerHeight)f.y=0;
+    snowX.fillStyle="rgba(255,255,255,.7)";
+    snowX.beginPath();snowX.arc(f.x,f.y,f.s,0,Math.PI*2);snowX.fill();
+  });
+  requestAnimationFrame(loopSnow);
+})();
+
+/* ===== SANTA (5x – poprawione odstępy pionowe) ===== */
+
+const santaC = document.getElementById("santaCanvas");
+const santaX = santaC.getContext("2d");
+
+function resizeSanta() {
+  santaC.width = window.innerWidth;
+  santaC.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeSanta);
+resizeSanta();
+
+const santaImg = new Image();
+const santas = [];
+
+santaImg.onload = () => {
+  setTimeout(spawnSantas, 3000);
+  setInterval(spawnSantas, 18000);
+};
+
+// SRC NA KOŃCU
+santaImg.src = "mikolaj.png";
+
+function spawnSantas() {
+  santas.length = 0;
+
+  const count = 5;
+  const paddingTop = 60;
+  const paddingBottom = 60;
+  const usableHeight =
+    window.innerHeight - paddingTop - paddingBottom;
+
+  const laneHeight = usableHeight / count;
+
+  for (let i = 0; i < count; i++) {
+    const laneY =
+      paddingTop + i * laneHeight;
+
+    santas.push({
+      x: -260 - i * 140,      // rozciągnięcie w czasie
+      y: laneY + Math.random() * (laneHeight - 140),
+      v: 2.6 + Math.random() * 1.8,
+      w: 180,
+      h: 140                // 90 + 50px
+    });
+  }
+}
+
+(function santaLoop() {
+  santaX.clearRect(0, 0, santaC.width, santaC.height);
+
+  for (const santa of santas) {
+    santa.x += santa.v;
+    santaX.drawImage(
+      santaImg,
+      santa.x,
+      santa.y,
+      santa.w,
+      santa.h
+    );
+  }
+
+  for (let i = santas.length - 1; i >= 0; i--) {
+    if (santas[i].x > window.innerWidth + 300) {
+      santas.splice(i, 1);
+    }
+  }
+
+  requestAnimationFrame(santaLoop);
+})();
+
+
+
+/* ===== TREE ===== */
+const tree=document.getElementById("treeCanvas");
+const tctx=tree.getContext("2d");
+function rt(){tree.width=tree.clientWidth;tree.height=tree.clientHeight}
+window.addEventListener("resize",rt);rt();
+
+const ornaments=Array.from({length:34},()=>{
+  const h=Math.random(),maxW=(1-h)*240;
+  return{h,x:(Math.random()*2-1)*(maxW-14),r:6+Math.random()*6,c:Math.random()>0.5?"#ffd36e":"#7cf3ff",p:Math.random()*6};
+});
+let t=0;
+(function loopTree(){
+  tctx.clearRect(0,0,tree.width,tree.height);
+  const cx=tree.width/2,base=tree.height*0.88;
+  for(let i=0;i<8;i++){
+    tctx.fillStyle=`rgba(40,140,90,${0.9-i*0.07})`;
+    tctx.beginPath();
+    tctx.moveTo(cx-(220-i*26),base-i*60);
+    tctx.lineTo(cx+(220-i*26),base-i*60);
+    tctx.lineTo(cx,base-i*60-90);
+    tctx.closePath();
+    tctx.fill();
+  }
+  ornaments.forEach(o=>{
+    const x=cx+o.x+Math.sin(t/40+o.p)*3;
+    const y=base-o.h*380;
+    tctx.beginPath();
+    tctx.arc(x,y,o.r,0,Math.PI*2);
+    tctx.fillStyle=o.c;
+    tctx.shadowBlur=14;
+    tctx.shadowColor=o.c;
+    tctx.fill();
+    tctx.shadowBlur=0;
+  });
+  t++;
+  requestAnimationFrame(loopTree);
+})();
+</script>
+
+</body>
+</html>
